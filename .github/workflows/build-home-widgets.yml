@@ -48,6 +48,8 @@ jobs:
           find app/src/main -type f | sort
           echo "===== SENSITIVE API / PERMISSION REFERENCES ====="
           grep -RInE 'READ_SMS|SEND_SMS|READ_CONTACTS|WRITE_CONTACTS|ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|MANAGE_EXTERNAL_STORAGE|QUERY_ALL_PACKAGES|REQUEST_INSTALL_PACKAGES|android.permission.INTERNET|HttpURLConnection|OkHttpClient|DexClassLoader|WebView|Runtime\.getRuntime|ProcessBuilder|loadUrl' app/src/main || true
+          echo "===== MEDIA ACCESS REFERENCES ====="
+          grep -RInE 'MediaAccessService|MediaSessionAccess|NotificationListenerService|ACTION_NOTIFICATION_LISTENER_SETTINGS|getActiveSessions|MediaController|MediaSessionManager|notification access|powiadomień' app/src/main || true
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
