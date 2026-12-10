@@ -1,0 +1,46 @@
+name: Build Cyber Dot X Home Widgets
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "android-home-widgets" ]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK 36
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+      - name: Restore Android home-widget project
+        run: |
+          cat .build-source/part*.b64 | base64 --decode > /tmp/cyber-dot-x-source.tar.gz
+          tar -tzf /tmp/cyber-dot-x-source.tar.gz >/dev/null
+          rm -rf app build.gradle settings.gradle gradle.properties README_PL.md BUILD_ON_PHONE_PL.md docs
+          tar -xzf /tmp/cyber-dot-x-source.tar.gz
+          test -f app/src/main/AndroidManifest.xml
+          test -f app/src/main/java/pl/cyberdot/x/MusicWidgetProvider.java
+          test -f app/src/main/res/drawable-nodpi/cyber_border.9.png
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Build debug APK
+        run: gradle --no-daemon :app:assembleDebug --stacktrace
+      - name: Verify APK package and widgets
+        run: |
+          test -s app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk | grep "package: name='pl.cyberdot.x'"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump xmltree app/build/outputs/apk/debug/app-debug.apk AndroidManifest.xml | grep -q "NotesWidgetProvider"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cyber-Dot-X-Home-Widgets-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
