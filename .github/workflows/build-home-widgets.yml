@@ -112,6 +112,11 @@ jobs:
           actions = actions[:start] + "        if (TimerWidgetProvider.START_5" + actions[end + len(marker):]
           action_path.write_text(actions)
 
+          boot_path = root_dir / "java/pl/cyberdot/x/BootReceiver.java"
+          boot = boot_path.read_text()
+          boot = boot.replace("            MusicWidgetProvider.updateAll(context);\\n", "")
+          boot_path.write_text(boot)
+
           # The media files are not included in this edition.
           for rel in (
               "java/pl/cyberdot/x/MusicWidgetProvider.java",
