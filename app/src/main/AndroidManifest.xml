@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="com.nothing.ketchum.permission.ENABLE"/>
+    <uses-permission android:name="android.permission.READ_CALENDAR"/>
+    <application android:allowBackup="true" android:label="Cyber Dot X" android:theme="@android:style/Theme.Material.NoActionBar">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity>
+        <service android:name=".toys.CyberMusicService" android:exported="true"><intent-filter><action android:name="com.nothing.glyph.TOY"/></intent-filter><meta-data android:name="com.nothing.glyph.toy.name" android:value="Cyber Music"/><meta-data android:name="com.nothing.glyph.toy.image" android:resource="@drawable/toy_preview"/><meta-data android:name="com.nothing.glyph.toy.summary" android:value="Music activity"/></service>
+        <service android:name=".toys.CyberAgendaService" android:exported="true"><intent-filter><action android:name="com.nothing.glyph.TOY"/></intent-filter><meta-data android:name="com.nothing.glyph.toy.name" android:value="Cyber Agenda"/><meta-data android:name="com.nothing.glyph.toy.image" android:resource="@drawable/toy_preview"/><meta-data android:name="com.nothing.glyph.toy.summary" android:value="Next calendar event"/></service>
+        <service android:name=".toys.CyberBatteryService" android:exported="true"><intent-filter><action android:name="com.nothing.glyph.TOY"/></intent-filter><meta-data android:name="com.nothing.glyph.toy.name" android:value="Cyber Battery"/><meta-data android:name="com.nothing.glyph.toy.image" android:resource="@drawable/toy_preview"/><meta-data android:name="com.nothing.glyph.toy.summary" android:value="Phone battery level"/></service>
+        <service android:name=".toys.CyberSystemService" android:exported="true"><intent-filter><action android:name="com.nothing.glyph.TOY"/></intent-filter><meta-data android:name="com.nothing.glyph.toy.name" android:value="Cyber System"/><meta-data android:name="com.nothing.glyph.toy.image" android:resource="@drawable/toy_preview"/><meta-data android:name="com.nothing.glyph.toy.summary" android:value="Digital clock"/></service>
+        <service android:name=".toys.CyberTimerService" android:exported="true"><intent-filter><action android:name="com.nothing.glyph.TOY"/></intent-filter><meta-data android:name="com.nothing.glyph.toy.name" android:value="Cyber Timer"/><meta-data android:name="com.nothing.glyph.toy.image" android:resource="@drawable/toy_preview"/><meta-data android:name="com.nothing.glyph.toy.summary" android:value="Countdown timer"/><meta-data android:name="com.nothing.glyph.toy.longpress" android:value="1"/></service>
+        <service android:name=".toys.CyberNotesService" android:exported="true"><intent-filter><action android:name="com.nothing.glyph.TOY"/></intent-filter><meta-data android:name="com.nothing.glyph.toy.name" android:value="Cyber Notes"/><meta-data android:name="com.nothing.glyph.toy.image" android:resource="@drawable/toy_preview"/><meta-data android:name="com.nothing.glyph.toy.summary" android:value="Saved note ticker"/></service>
+    </application>
+</manifest>
