@@ -94,7 +94,7 @@ jobs:
                   "MusicWidgetProvider.updateAll(this);",
               )
           ]
-          main = "\\n".join(main_lines) + "\\n"
+          main = "\n".join(main_lines) + "\n"
           start = main.find("        Button media = findViewById(R.id.media_access);")
           end = main.find("        Button calendar = findViewById(R.id.calendar_access);")
           if start < 0 or end < 0 or end <= start:
