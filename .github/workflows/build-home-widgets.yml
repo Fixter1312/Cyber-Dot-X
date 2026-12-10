@@ -19,8 +19,7 @@ jobs:
           java-version: "17"
       - name: Install Android SDK 36
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" --licenses >/dev/null || true
-          "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
       - name: Restore Android home-widget project
         run: |
           cat .build-source/part*.b64 | base64 --decode > /tmp/cyber-dot-x-source.tar.gz
