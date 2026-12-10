@@ -32,6 +32,7 @@ jobs:
           test -f app/src/main/AndroidManifest.xml
           test -f app/src/main/java/pl/cyberdot/x/MusicWidgetProvider.java
           test -f app/src/main/res/drawable-nodpi/cyber_border.9.png
+          sed -i 's/DateFormat.getTimeFormat(context)/android.text.format.DateFormat.getTimeFormat(context)/' app/src/main/java/pl/cyberdot/x/AgendaWidgetProvider.java
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
