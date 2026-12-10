@@ -40,11 +40,11 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
-          import re
           import xml.etree.ElementTree as ET
 
           root_dir = Path("app/src/main")
           android = "{http://schemas.android.com/apk/res/android}"
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
 
           # Remove the music AppWidget and the notification-listener service.
           manifest_path = root_dir / "AndroidManifest.xml"
@@ -86,25 +86,30 @@ jobs:
           # Remove media-specific Java references from the remaining app.
           main_path = root_dir / "java/pl/cyberdot/x/MainActivity.java"
           main = main_path.read_text()
-          main = main.replace("import android.provider.Settings;\\n", "")
-          main = main.replace("        bindAdd(R.id.add_music, MusicWidgetProvider.class);\\n", "")
+          main_lines = [
+              line for line in main.splitlines()
+              if line.strip() not in (
+                  "import android.provider.Settings;",
+                  "bindAdd(R.id.add_music, MusicWidgetProvider.class);",
+                  "MusicWidgetProvider.updateAll(this);",
+              )
+          ]
+          main = "\\n".join(main_lines) + "\\n"
           start = main.find("        Button media = findViewById(R.id.media_access);")
           end = main.find("        Button calendar = findViewById(R.id.calendar_access);")
           if start < 0 or end < 0 or end <= start:
               raise SystemExit("Notification-access button handler not found")
           main = main[:start] + main[end:]
-          main = main.replace("            MusicWidgetProvider.updateAll(this);\\n", "")
           main_path.write_text(main)
 
           action_path = root_dir / "java/pl/cyberdot/x/WidgetActionReceiver.java"
           actions = action_path.read_text()
-          media_branch = re.compile(
-              r"        if \\(MusicWidgetProvider\\.PREVIOUS\\.equals\\(action\\).*?\\n        \\} else if \\(TimerWidgetProvider\\.START_5",
-              re.S
-          )
-          actions, count = media_branch.subn("        if (TimerWidgetProvider.START_5", actions, count=1)
-          if count != 1:
+          start = actions.find("        if (MusicWidgetProvider.PREVIOUS.equals(action)")
+          end = actions.find("        } else if (TimerWidgetProvider.START_5", start)
+          if start < 0 or end < 0 or end <= start:
               raise SystemExit("Music action branch not found")
+          marker = "        } else if (TimerWidgetProvider.START_5"
+          actions = actions[:start] + "        if (TimerWidgetProvider.START_5" + actions[end + len(marker):]
           action_path.write_text(actions)
 
           # The media files are not included in this edition.
