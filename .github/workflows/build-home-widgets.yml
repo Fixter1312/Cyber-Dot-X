@@ -34,6 +34,101 @@ jobs:
           test -f app/src/main/java/pl/cyberdot/x/MusicWidgetProvider.java
           test -f app/src/main/res/drawable-nodpi/cyber_border.9.png
           sed -i 's/DateFormat.getTimeFormat(context)/android.text.format.DateFormat.getTimeFormat(context)/' app/src/main/java/pl/cyberdot/x/AgendaWidgetProvider.java
+      - name: Create sideload build without notification access
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import xml.etree.ElementTree as ET
+
+          root_dir = Path("app/src/main")
+          android = "{http://schemas.android.com/apk/res/android}"
+
+          # Remove the music AppWidget and the notification-listener service.
+          manifest_path = root_dir / "AndroidManifest.xml"
+          tree = ET.parse(manifest_path)
+          manifest = tree.getroot()
+          application = manifest.find("application")
+          if application is None:
+              raise SystemExit("Android application node missing")
+          removed = set()
+          for node in list(application):
+              name = node.get(android + "name", "")
+              if name in (".MusicWidgetProvider", ".MediaAccessService"):
+                  application.remove(node)
+                  removed.add(name)
+          if removed != {".MusicWidgetProvider", ".MediaAccessService"}:
+              raise SystemExit(f"Expected media components not found: {removed}")
+          ET.indent(tree, space="    ")
+          tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
+
+          # Remove the music and notification-access controls from the app screen.
+          layout_path = root_dir / "res/layout/activity_main.xml"
+          layout_tree = ET.parse(layout_path)
+          layout_root = layout_tree.getroot()
+          parent_map = {child: parent for parent in layout_root.iter() for child in parent}
+          targets = {"@+id/add_music", "@+id/media_access"}
+          removed_ids = set()
+          for node in list(layout_root.iter()):
+              view_id = node.get(android + "id")
+              if view_id in targets:
+                  parent = parent_map.get(node)
+                  if parent is not None:
+                      parent.remove(node)
+                      removed_ids.add(view_id)
+          if removed_ids != targets:
+              raise SystemExit(f"Expected music/access UI controls not found: {removed_ids}")
+          ET.indent(layout_tree, space="    ")
+          layout_tree.write(layout_path, encoding="utf-8", xml_declaration=True)
+
+          # Remove media-specific Java references from the remaining app.
+          main_path = root_dir / "java/pl/cyberdot/x/MainActivity.java"
+          main = main_path.read_text()
+          main = main.replace("import android.provider.Settings;\\n", "")
+          main = main.replace("        bindAdd(R.id.add_music, MusicWidgetProvider.class);\\n", "")
+          start = main.find("        Button media = findViewById(R.id.media_access);")
+          end = main.find("        Button calendar = findViewById(R.id.calendar_access);")
+          if start < 0 or end < 0 or end <= start:
+              raise SystemExit("Notification-access button handler not found")
+          main = main[:start] + main[end:]
+          main = main.replace("            MusicWidgetProvider.updateAll(this);\\n", "")
+          main_path.write_text(main)
+
+          action_path = root_dir / "java/pl/cyberdot/x/WidgetActionReceiver.java"
+          actions = action_path.read_text()
+          media_branch = re.compile(
+              r"        if \\(MusicWidgetProvider\\.PREVIOUS\\.equals\\(action\\).*?\\n        \\} else if \\(TimerWidgetProvider\\.START_5",
+              re.S
+          )
+          actions, count = media_branch.subn("        if (TimerWidgetProvider.START_5", actions, count=1)
+          if count != 1:
+              raise SystemExit("Music action branch not found")
+          action_path.write_text(actions)
+
+          # The media files are not included in this edition.
+          for rel in (
+              "java/pl/cyberdot/x/MusicWidgetProvider.java",
+              "java/pl/cyberdot/x/MediaAccessService.java",
+              "java/pl/cyberdot/x/MediaSessionAccess.java",
+              "res/layout/widget_music.xml",
+              "res/xml/widget_music_info.xml",
+          ):
+              path = root_dir / rel
+              if not path.exists():
+                  raise SystemExit(f"Expected media file missing: {rel}")
+              path.unlink()
+
+          # Give this edition its own version code.
+          gradle_file = Path("app/build.gradle")
+          gradle = gradle_file.read_text()
+          gradle = gradle.replace("versionCode 1", "versionCode 2").replace("versionName '1.0.0'", "versionName '1.0.1'")
+          if "versionCode 2" not in gradle or "versionName '1.0.1'" not in gradle:
+              raise SystemExit("Could not bump application version")
+          gradle_file.write_text(gradle)
+          print("Created five-widget edition without notification-listener or music components.")
+          PY
       - name: Audit restored source and manifest
         shell: bash
         run: |
