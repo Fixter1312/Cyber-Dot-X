@@ -114,7 +114,7 @@ jobs:
 
           boot_path = root_dir / "java/pl/cyberdot/x/BootReceiver.java"
           boot = boot_path.read_text()
-          boot = "\\n".join(line for line in boot.splitlines() if line.strip() != "MusicWidgetProvider.updateAll(context);") + "\\n"
+          boot = "\n".join(line for line in boot.splitlines() if line.strip() != "MusicWidgetProvider.updateAll(context);") + "\n"
           boot_path.write_text(boot)
 
           # The media files are not included in this edition.
